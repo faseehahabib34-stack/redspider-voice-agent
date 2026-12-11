@@ -1,0 +1,343 @@
+
+import type { Request, Response } from "express";
+import type { RowDataPacket, ResultSetHeader } from "mysql2";
+import { pool } from "../../config/database.js";
+import { isValidEmail, isValidPhone } from "../../core/validation.js";
+
+interface IdRow extends RowDataPacket {
+  id: number;
+}
+
+export async function createLead(req: Request, res: Response) {
+  try {
+    const {
+      name,
+      companyName,
+      phone,
+      email,
+      serviceId,
+      requirements,
+      callId,
+    } = req.body ?? {};
+
+    if (typeof phone !== "string" || !phone.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Customer phone number is required",
+      });
+    }
+
+    if (!isValidPhone(phone.trim())) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid phone number",
+      });
+    }
+
+    const parsedServiceId = Number(serviceId);
+
+    if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid service ID is required",
+      });
+    }
+
+    if (email !== undefined && email !== null && email !== "") {
+      if (typeof email !== "string" || !isValidEmail(email.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid email address",
+        });
+      }
+    }
+
+    if (name !== undefined && name !== null && typeof name !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid customer name",
+      });
+    }
+
+    if (
+      companyName !== undefined &&
+      companyName !== null &&
+      typeof companyName !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid company name",
+      });
+    }
+
+    if (
+      requirements !== undefined &&
+      (
+        requirements === null ||
+        typeof requirements !== "object" ||
+        Array.isArray(requirements)
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Requirements must be a JSON object",
+      });
+    }
+
+    const [businesses] = await pool.query<IdRow[]>(
+      `SELECT id
+       FROM businesses
+       WHERE business_code = ?
+       LIMIT 1`,
+      ["redspider"]
+    );
+
+    if (!businesses.length) {
+      return res.status(404).json({
+        success: false,
+        message: "RedSpider business not found",
+      });
+    }
+
+    const businessId = businesses[0].id;
+
+    const [services] = await pool.query<IdRow[]>(
+      `SELECT id
+       FROM services
+       WHERE id = ? AND business_id = ?
+       LIMIT 1`,
+      [parsedServiceId, businessId]
+    );
+
+    if (!services.length) {
+      return res.status(400).json({
+        success: false,
+        message: "Selected service does not belong to RedSpider",
+      });
+    }
+
+    const [result] = await pool.execute<ResultSetHeader>(
+      `INSERT INTO leads
+       (business_id, call_id, name, company_name, phone, email,
+        service_id, requirements)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        businessId,
+        typeof callId === "string" ? callId : null,
+        typeof name === "string" ? name.trim() || null : null,
+        typeof companyName === "string" ? companyName.trim() || null : null,
+        phone.trim(),
+        typeof email === "string" ? email.trim() || null : null,
+        parsedServiceId,
+        JSON.stringify(requirements ?? {}),
+      ]
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Customer enquiry saved successfully",
+      data: {
+        leadId: result.insertId,
+      },
+    });
+  } catch (error) {
+    console.error("Lead creation error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to save customer enquiry",
+    });
+  }
+}
+
+export async function updateLead(req: Request, res: Response) {
+  try {
+    const leadId = Number(req.params.id);
+
+    if (!Number.isInteger(leadId) || leadId <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid lead ID",
+      });
+    }
+
+    const {
+      name,
+      companyName,
+      phone,
+      email,
+      serviceId,
+      requirements,
+    } = req.body ?? {};
+
+    const updates: string[] = [];
+    const values: (string | number | null)[] = [];
+
+    if (name !== undefined) {
+      if (name !== null && typeof name !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid customer name",
+        });
+      }
+
+      updates.push("name = ?");
+      values.push(typeof name === "string" ? name.trim() || null : null);
+    }
+
+    if (companyName !== undefined) {
+      if (companyName !== null && typeof companyName !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid company name",
+        });
+      }
+
+      updates.push("company_name = ?");
+      values.push(
+        typeof companyName === "string"
+          ? companyName.trim() || null
+          : null
+      );
+    }
+
+    if (phone !== undefined) {
+      if (typeof phone !== "string" || !isValidPhone(phone.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid phone number",
+        });
+      }
+
+      updates.push("phone = ?");
+      values.push(phone.trim());
+    }
+
+    if (email !== undefined) {
+      if (
+        email !== null &&
+        email !== "" &&
+        (typeof email !== "string" || !isValidEmail(email.trim()))
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid email address",
+        });
+      }
+
+      updates.push("email = ?");
+      values.push(
+        typeof email === "string" ? email.trim() || null : null
+      );
+    }
+
+    if (serviceId !== undefined) {
+      const parsedServiceId = Number(serviceId);
+
+      if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "A valid service ID is required",
+        });
+      }
+
+      const [services] = await pool.query<IdRow[]>(
+        `SELECT id
+         FROM services
+         WHERE id = ?
+           AND business_id = (
+             SELECT id FROM businesses
+             WHERE business_code = ?
+             LIMIT 1
+           )
+         LIMIT 1`,
+        [parsedServiceId, "redspider"]
+      );
+
+      if (!services.length) {
+        return res.status(400).json({
+          success: false,
+          message: "Selected service does not belong to RedSpider",
+        });
+      }
+
+      updates.push("service_id = ?");
+      values.push(parsedServiceId);
+    }
+
+    if (requirements !== undefined) {
+      if (
+        requirements === null ||
+        typeof requirements !== "object" ||
+        Array.isArray(requirements)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Requirements must be a JSON object",
+        });
+      }
+
+      updates.push("requirements = ?");
+      values.push(JSON.stringify(requirements));
+    }
+
+    if (updates.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No fields provided to update",
+      });
+    }
+
+    // Check that this lead belongs to RedSpider.
+    const [existingLeads] = await pool.query<IdRow[]>(
+      `SELECT id
+       FROM leads
+       WHERE id = ?
+         AND business_id = (
+           SELECT id FROM businesses
+           WHERE business_code = ?
+           LIMIT 1
+         )
+       LIMIT 1`,
+      [leadId, "redspider"]
+    );
+
+    if (!existingLeads.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Lead not found",
+      });
+    }
+
+    const sql = `
+      UPDATE leads
+      SET ${updates.join(", ")}
+      WHERE id = ?
+        AND business_id = (
+          SELECT id FROM businesses
+          WHERE business_code = ?
+          LIMIT 1
+        )
+    `;
+
+    const params = [...values, leadId, "redspider"];
+
+    const [result] = await pool.execute<ResultSetHeader>(sql, params);
+
+    return res.status(200).json({
+      success: true,
+      message: "Lead updated successfully",
+      data: {
+        leadId,
+        affectedRows: result.affectedRows,
+      },
+    });
+  } catch (error) {
+    console.error("Lead update error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update customer enquiry",
+    });
+  }
+}
