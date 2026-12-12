@@ -16,6 +16,5 @@ router.get("/company-info", getCompanyInfo);
 router.get("/services", getServicesController);
 router.get("/knowledge", getKnowledge);
 router.post("/leads", createLead);
-router.patch("/leads/:id", updateLead);
-
+router.patch("/leads", updateLead);
 export const vapiToolRoutes = router;
