@@ -26,9 +26,8 @@ app.get("/health", (_req, res) => {
 });
 
 // Existing routes
-app.use("/api/services", servicesRoutes);
-app.use("/api/knowledge", knowledgeRoutes);
-
+app.use("/api/services", apiAuth, servicesRoutes);
+app.use("/api/knowledge", apiAuth, knowledgeRoutes);
 app.use("/api/leads", apiAuth, leadRoutes);
 app.use("/api/dashboard", apiAuth, dashboardRoutes);
 

@@ -8,6 +8,11 @@ interface IdRow extends RowDataPacket {
   id: number;
 }
 
+interface ExistingLeadRow extends RowDataPacket {
+  id: number;
+  requirements: string | null;
+}
+
 export async function createLead(req: Request, res: Response) {
   try {
     const {
@@ -152,8 +157,8 @@ export async function createLead(req: Request, res: Response) {
 
 export async function updateLead(req: Request, res: Response) {
   try {
-    console.log("Update lead params:", req.params);
-    const leadId = Number(req.body?.id);
+   const leadId = Number(req.params.id);
+
     if (!Number.isInteger(leadId) || leadId <= 0) {
       return res.status(400).json({
         success: false,
@@ -169,6 +174,27 @@ export async function updateLead(req: Request, res: Response) {
       serviceId,
       requirements,
     } = req.body ?? {};
+
+    // Check that this lead belongs to RedSpider.
+    const [existingLeads] = await pool.query<ExistingLeadRow[]>(
+      `SELECT id, requirements
+       FROM leads
+       WHERE id = ?
+         AND business_id = (
+           SELECT id FROM businesses
+           WHERE business_code = ?
+           LIMIT 1
+         )
+       LIMIT 1`,
+      [leadId, "redspider"]
+    );
+
+    if (!existingLeads.length) {
+      return res.status(404).json({
+        success: false,
+        message: "Lead not found",
+      });
+    }
 
     const updates: string[] = [];
     const values: (string | number | null)[] = [];
@@ -277,35 +303,44 @@ export async function updateLead(req: Request, res: Response) {
         });
       }
 
+      let existingRequirements: Record<string, unknown> = {};
+
+      try {
+        const storedRequirements = existingLeads[0].requirements;
+
+        if (storedRequirements) {
+          const parsed = JSON.parse(storedRequirements);
+
+          if (
+            parsed === null ||
+            typeof parsed !== "object" ||
+            Array.isArray(parsed)
+          ) {
+            throw new Error("Stored requirements are not a JSON object");
+          }
+
+          existingRequirements = parsed as Record<string, unknown>;
+        }
+      } catch {
+        return res.status(500).json({
+          success: false,
+          message: "Existing lead requirements contain invalid JSON",
+        });
+      }
+
+      const mergedRequirements = {
+        ...existingRequirements,
+        ...requirements,
+      };
+
       updates.push("requirements = ?");
-      values.push(JSON.stringify(requirements));
+      values.push(JSON.stringify(mergedRequirements));
     }
 
     if (updates.length === 0) {
       return res.status(400).json({
         success: false,
         message: "No fields provided to update",
-      });
-    }
-
-    // Check that this lead belongs to RedSpider.
-    const [existingLeads] = await pool.query<IdRow[]>(
-      `SELECT id
-       FROM leads
-       WHERE id = ?
-         AND business_id = (
-           SELECT id FROM businesses
-           WHERE business_code = ?
-           LIMIT 1
-         )
-       LIMIT 1`,
-      [leadId, "redspider"]
-    );
-
-    if (!existingLeads.length) {
-      return res.status(404).json({
-        success: false,
-        message: "Lead not found",
       });
     }
 
