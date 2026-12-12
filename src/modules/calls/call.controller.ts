@@ -48,13 +48,13 @@ export async function handleVapiWebhook(
 
     const businessId = businesses[0].id;
 
-    const startedAt = call.startedAt
-      ? new Date(call.startedAt)
-      : null;
+const startedAt = message.startedAt
+  ? new Date(message.startedAt)
+  : null;
 
-    const endedAt = call.endedAt
-      ? new Date(call.endedAt)
-      : null;
+const endedAt = message.endedAt
+  ? new Date(message.endedAt)
+  : null;
 
     const validStartedAt =
       startedAt && !Number.isNaN(startedAt.getTime())
@@ -77,11 +77,10 @@ export async function handleVapiWebhook(
           )
         : 0;
 
-    const callerPhone =
-      typeof call.customer?.number === "string"
-        ? call.customer.number
-        : null;
-
+ const callerPhone =
+  typeof message.customer?.number === "string"
+    ? message.customer.number
+    : null;
     const callStatus =
       typeof message.endedReason === "string"
         ? message.endedReason

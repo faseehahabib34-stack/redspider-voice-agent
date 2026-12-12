@@ -9,6 +9,7 @@ interface KnowledgeDocument extends RowDataPacket {
   content: string;
 }
 
+
 export async function getKnowledge(req: Request, res: Response) {
   try {
     const search = String(req.query.search || "").trim();
@@ -20,6 +21,47 @@ export async function getKnowledge(req: Request, res: Response) {
       });
     }
 
+    const keywords = [
+      ...new Set(
+        search
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((word) => word.length > 1)
+      ),
+    ];
+
+    if (keywords.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid search term",
+      });
+    }
+
+    const conditions = keywords
+      .map(() => "(title LIKE ? OR content LIKE ?)")
+      .join(" OR ");
+
+    const relevance = keywords
+      .map(
+        () =>
+          `(CASE
+            WHEN title LIKE ? THEN 3
+            WHEN content LIKE ? THEN 1
+            ELSE 0
+          END)`
+      )
+      .join(" + ");
+
+    const searchParams = keywords.flatMap((word) => [
+      `%${word}%`,
+      `%${word}%`,
+    ]);
+
+    const relevanceParams = keywords.flatMap((word) => [
+      `%${word}%`,
+      `%${word}%`,
+    ]);
+
     const [rows] = await pool.query<KnowledgeDocument[]>(
       `SELECT id, title, content
        FROM knowledge_documents
@@ -28,10 +70,10 @@ export async function getKnowledge(req: Request, res: Response) {
          WHERE business_code = ?
          LIMIT 1
        )
-       AND (title LIKE ? OR content LIKE ?)
-       ORDER BY title ASC
+       AND (${conditions})
+       ORDER BY (${relevance}) DESC, title ASC
        LIMIT 10`,
-      ["redspider", `%${search}%`, `%${search}%`]
+      ["redspider", ...searchParams, ...relevanceParams]
     );
 
     return res.status(200).json({
