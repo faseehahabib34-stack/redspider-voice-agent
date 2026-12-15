@@ -255,9 +255,6 @@ function renderCalls(result) {
   });
 }
 
-// This function loads the calls from the backend.
-// It is also used by the Call Logs tab and Refresh Calls button.
-
 async function loadCalls() {
   showTableMessage(callsTable, "Loading calls...", 5);
 
@@ -486,9 +483,6 @@ async function loadKnowledge() {
   }
 }
 
-// Do not name the loop variable "document".
-// It would overwrite the browser's global document object.
-
 function renderKnowledge(documents) {
   knowledgeTable.replaceChildren();
 
@@ -546,10 +540,7 @@ function startEditingKnowledge(knowledgeDoc) {
   saveKnowledgeButton.textContent = "Save Changes";
   cancelKnowledgeEditButton.classList.remove("hidden");
 
-  showKnowledgeMessage(
-    "Editing: " + knowledgeDoc.title
-  );
-
+  showKnowledgeMessage("Editing: " + knowledgeDoc.title);
   knowledgeTitleInput.focus();
 }
 
@@ -647,6 +638,14 @@ async function deleteKnowledge(documentId, documentTitle) {
 
 const companyForm = document.getElementById("companyForm");
 const companyMessage = document.getElementById("companyMessage");
+const companyRecord = document.getElementById("companyRecord");
+
+const companyRecordCard = document.getElementById("companyRecordCard");
+const companyEditCard = document.getElementById("companyEditCard");
+
+const editCompanyButton = document.getElementById("editCompanyButton");
+const cancelCompanyEditButton = document.getElementById("cancelCompanyEditButton");
+
 const saveCompanyButton = document.getElementById("saveCompanyButton");
 const refreshCompanyButton = document.getElementById("refreshCompanyButton");
 
@@ -667,6 +666,7 @@ function showCompanyMessage(message, type = "success") {
   companyMessage.className = `service-message ${type}`;
 }
 
+// Fill the edit form
 function populateCompanyForm(company) {
   companyFields.website.value = company.website || "";
   companyFields.email.value = company.email || "";
@@ -679,6 +679,39 @@ function populateCompanyForm(company) {
   companyFields.description.value = company.description || "";
 }
 
+// Display saved company information
+function renderCompanyRecord(company) {
+  companyRecord.replaceChildren();
+
+  const fields = [
+    ["Company Name", company.name],
+    ["Website", company.website],
+    ["Email", company.email],
+    ["Phone", company.phone],
+    ["Languages", company.languages],
+    ["Years of Experience", company.experience],
+    ["Projects Completed", company.projects_completed],
+    ["Reviews", company.reviews],
+    ["Address", company.address],
+    ["Description", company.description]
+  ];
+
+  fields.forEach(([label, value]) => {
+    const item = document.createElement("div");
+    item.className = "company-record-item";
+
+    const heading = document.createElement("strong");
+    heading.textContent = label;
+
+    const content = document.createElement("p");
+    content.textContent = formatValue(value);
+
+    item.append(heading, content);
+    companyRecord.appendChild(item);
+  });
+}
+
+// Load company information from backend
 async function loadCompany() {
   showCompanyMessage("Loading company information...");
 
@@ -691,13 +724,30 @@ async function loadCompany() {
     }
 
     populateCompanyForm(company);
+    renderCompanyRecord(company);
+
     showCompanyMessage("Company information loaded.");
+
   } catch (error) {
     showCompanyMessage(error.message, "error");
     console.error("Company information loading error:", error);
   }
 }
 
+// Open edit form
+editCompanyButton.addEventListener("click", () => {
+  companyRecordCard.classList.add("hidden");
+  companyEditCard.classList.remove("hidden");
+});
+
+// Cancel editing
+cancelCompanyEditButton.addEventListener("click", () => {
+  companyEditCard.classList.add("hidden");
+  companyRecordCard.classList.remove("hidden");
+  showCompanyMessage("Editing cancelled.");
+});
+
+// Save company information
 companyForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
@@ -706,21 +756,28 @@ companyForm.addEventListener("submit", async (event) => {
     email: companyFields.email.value.trim(),
     phone: companyFields.phone.value.trim(),
     languages: companyFields.languages.value.trim(),
+
     experience: companyFields.experience.value === ""
       ? null
       : Number(companyFields.experience.value),
+
     projectsCompleted: companyFields.projectsCompleted.value === ""
       ? null
       : Number(companyFields.projectsCompleted.value),
+
     reviews: companyFields.reviews.value === ""
       ? null
       : Number(companyFields.reviews.value),
+
     address: companyFields.address.value.trim(),
     description: companyFields.description.value.trim()
   };
 
   for (const key of ["experience", "projectsCompleted", "reviews"]) {
-    if (body[key] !== null && (!Number.isInteger(body[key]) || body[key] < 0)) {
+    if (
+      body[key] !== null &&
+      (!Number.isInteger(body[key]) || body[key] < 0)
+    ) {
       showCompanyMessage(
         "Experience, projects and reviews must be non-negative whole numbers.",
         "error"
@@ -741,19 +798,24 @@ companyForm.addEventListener("submit", async (event) => {
       body: JSON.stringify(body)
     });
 
+    await loadCompany();
+
+    companyEditCard.classList.add("hidden");
+    companyRecordCard.classList.remove("hidden");
+
     showCompanyMessage(
       result.message || "Company information saved successfully."
     );
 
-    await loadCompany();
   } catch (error) {
     showCompanyMessage(error.message, "error");
   } finally {
     saveCompanyButton.disabled = false;
-    saveCompanyButton.textContent = "Save Company Information";
+    saveCompanyButton.textContent = "Save Changes";
   }
 });
 
+// Refresh company information
 refreshCompanyButton.addEventListener("click", loadCompany);
 
 
