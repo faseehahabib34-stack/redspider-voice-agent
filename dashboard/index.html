@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedSpider Manager Dashboard</title>
+  <link rel="stylesheet" href="/dashboard-assets/style.css">
+</head>
+
+<body>
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <div class="sidebar-brand">
+        <div class="brand-mark small">R</div>
+        <div>
+          <strong>RedSpider</strong>
+          <small>AI Voice Agent</small>
+        </div>
+      </div>
+
+      <nav>
+        <a class="nav-link active" href="#overview" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Overview
+        </a>
+
+        <a class="nav-link" href="#company" data-section="company">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg>
+          Company Information
+        </a>
+
+        <a class="nav-link" href="#knowledge" data-section="knowledge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Knowledge Base
+        </a>
+
+        <a class="nav-link" href="#services" data-section="services">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Services
+        </a>
+
+        <a class="nav-link" href="#leads" data-section="leads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Leads
+        </a>
+
+        <a class="nav-link" href="#calls" data-section="calls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Call Logs
+        </a>
+      </nav>
+
+      <button id="logoutButton" class="logout-button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </button>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">MANAGER PORTAL</p>
+          <h1 id="pageTitle">Dashboard Overview</h1>
+        </div>
+
+        <div class="manager-info">
+          <span class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span id="managerEmail">Loading...</span>
+          <span class="status-dot" title="Signed in"></span>
+        </div>
+      </header>
+
+      <p id="pageMessage" class="muted"></p>
+
+      <!-- 1. OVERVIEW -->
+      <section id="overview" class="content-section active-section">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUSINESS SUMMARY</p>
+            <h2>Business Overview</h2>
+            <p class="muted">A live snapshot of your voice agent's activity.</p>
+          </div>
+        </div>
+
+        <div id="statsContainer" class="stats-grid"></div>
+
+      </section>
+
+      <!-- 2. COMPANY INFORMATION -->
+      <section id="company" class="content-section">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUSINESS PROFILE</p>
+            <h2>Company Information</h2>
+            <p class="muted">Details the voice agent uses when speaking about RedSpider.</p>
+          </div>
+        </div>
+
+        <!-- SAVED COMPANY RECORD -->
+        <div class="service-form-card" id="companyRecordCard">
+
+          <div class="company-record-header">
+            <div>
+              <h3>RedSpider Company Profile</h3>
+              <p class="muted">Saved company information</p>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="secondary-button"
+                id="refreshCompanyButton">
+                Refresh
+              </button>
+
+              <button type="button" class="primary-button"
+                id="editCompanyButton">
+                Edit Information
+              </button>
+            </div>
+          </div>
+
+          <div id="companyRecord" class="company-record-grid">
+            <p class="muted">Loading company information...</p>
+          </div>
+
+          <p id="companyMessage" class="service-message"
+            aria-live="polite"></p>
+        </div>
+
+        <!-- EDIT COMPANY INFORMATION -->
+        <div class="service-form-card hidden" id="companyEditCard">
+
+          <h3>Edit Company Information</h3>
+
+          <form id="companyForm">
+
+            <div class="company-form-grid">
+
+              <div class="form-field">
+                <label for="companyWebsite">Website</label>
+                <input type="url" id="companyWebsite" maxlength="255">
+              </div>
+
+              <div class="form-field">
+                <label for="companyEmail">Email</label>
+                <input type="email" id="companyEmail" maxlength="150">
+              </div>
+
+              <div class="form-field">
+                <label for="companyPhone">Phone</label>
+                <input type="text" id="companyPhone" maxlength="50">
+              </div>
+
+              <div class="form-field">
+                <label for="companyLanguages">Languages</label>
+                <input type="text" id="companyLanguages" maxlength="255">
+              </div>
+
+              <div class="form-field">
+                <label for="companyExperience">Years of Experience</label>
+                <input type="number" id="companyExperience" min="0" step="1">
+              </div>
+
+              <div class="form-field">
+                <label for="companyProjects">Projects Completed</label>
+                <input type="number" id="companyProjects" min="0" step="1">
+              </div>
+
+              <div class="form-field">
+                <label for="companyReviews">Reviews</label>
+                <input type="number" id="companyReviews" min="0" step="1">
+              </div>
+
+              <div class="form-field company-full-width">
+                <label for="companyAddress">Address</label>
+                <textarea id="companyAddress" rows="3"></textarea>
+              </div>
+
+              <div class="form-field company-full-width">
+                <label for="companyDescription">Company Description</label>
+                <textarea id="companyDescription" rows="5"></textarea>
+              </div>
+
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-button"
+                id="saveCompanyButton">
+                Save Changes
+              </button>
+
+              <button type="button" class="secondary-button"
+                id="cancelCompanyEditButton">
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </section>
+
+
+      <!-- 3. KNOWLEDGE BASE -->
+      <section id="knowledge" class="content-section">
+
+        <!-- Hidden checkbox = open/close state of the Add popup (no JS needed) -->
+        <input type="checkbox" id="knowledgeModalToggle" class="modal-toggle"
+          aria-label="Open add knowledge document form">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">KNOWLEDGE MANAGEMENT</p>
+            <h2>Manage Knowledge Base</h2>
+            <p class="muted">Documents stored in the RedSpider knowledge database.</p>
+          </div>
+
+          <div class="heading-actions">
+            <button
+              class="secondary-button"
+              id="refreshKnowledgeButton"
+            >
+              Refresh Documents
+            </button>
+
+            <label for="knowledgeModalToggle" class="primary-button add-trigger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Document
+            </label>
+          </div>
+        </div>
+
+        <p id="knowledgeMessage" class="service-message" aria-live="polite"></p>
+
+        <!-- KNOWLEDGE TABLE -->
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Source</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="knowledgeTable">
+              <tr>
+                <td colspan="4">Loading documents...</td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- ADD / EDIT POPUP -->
+        <div class="modal-overlay">
+          <label for="knowledgeModalToggle" class="modal-backdrop"></label>
+
+          <div class="service-form-card modal-card" role="dialog"
+            aria-modal="true" aria-labelledby="knowledgeFormTitle">
+
+            <div class="modal-header">
+              <h3 id="knowledgeFormTitle">
+                Add Knowledge Document
+              </h3>
+
+              <label for="knowledgeModalToggle" class="modal-close"
+                aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </label>
+            </div>
+
+            <form id="knowledgeForm">
+
+              <div class="form-field">
+                <label for="knowledgeTitle">
+                  Document Title
+                </label>
+
+                <input
+                  type="text"
+                  id="knowledgeTitle"
+                  placeholder="Enter document title"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label for="knowledgeContent">
+                  Content
+                </label>
+
+                <textarea
+                  id="knowledgeContent"
+                  rows="7"
+                  placeholder="Enter company knowledge or information"
+                  required
+                ></textarea>
+              </div>
+
+              <div class="form-field">
+                <label for="knowledgeSource">
+                  Source
+                </label>
+
+                <input
+                  type="text"
+                  id="knowledgeSource"
+                  placeholder="Enter source (optional)"
+                >
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="primary-button"
+                  id="saveKnowledgeButton"
+                >
+                  Add Document
+                </button>
+
+                <button
+                  type="button"
+                  class="secondary-button cancel-edit hidden"
+                  id="cancelKnowledgeEditButton"
+                >
+                  Cancel Edit
+                </button>
+
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 4. SERVICES -->
+      <section id="services" class="content-section">
+
+        <!-- Hidden checkbox = open/close state of the Add popup (no JS needed) -->
+        <input type="checkbox" id="serviceModalToggle" class="modal-toggle"
+          aria-label="Open add service form">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUSINESS MANAGEMENT</p>
+            <h2>Manage Services</h2>
+            <p class="muted">Services currently stored for RedSpider.</p>
+          </div>
+
+          <div class="heading-actions">
+            <button
+              class="secondary-button"
+              id="refreshServicesButton"
+            >
+              Refresh Services
+            </button>
+
+            <label for="serviceModalToggle" class="primary-button add-trigger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Service
+            </label>
+          </div>
+        </div>
+
+        <p id="serviceMessage" class="service-message" aria-live="polite"></p>
+
+        <!-- SERVICES TABLE -->
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Service Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody id="servicesTable">
+              <tr>
+                <td colspan="4">Loading services...</td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <!-- ADD / EDIT POPUP -->
+        <div class="modal-overlay">
+          <label for="serviceModalToggle" class="modal-backdrop"></label>
+
+          <div class="service-form-card modal-card" role="dialog"
+            aria-modal="true" aria-labelledby="serviceFormTitle">
+
+            <div class="modal-header">
+              <h3 id="serviceFormTitle">
+                Add New Service
+              </h3>
+
+              <label for="serviceModalToggle" class="modal-close"
+                aria-label="Close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </label>
+            </div>
+
+            <form id="serviceForm">
+
+              <div class="form-field">
+                <label for="serviceName">
+                  Service Name
+                </label>
+
+                <input
+                  type="text"
+                  id="serviceName"
+                  maxlength="200"
+                  placeholder="Enter service name"
+                  required
+                >
+              </div>
+
+              <div class="form-field">
+                <label for="serviceDescription">
+                  Description
+                </label>
+
+                <textarea
+                  id="serviceDescription"
+                  rows="4"
+                  placeholder="Enter service description"
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="primary-button"
+                  id="saveServiceButton"
+                >
+                  Add Service
+                </button>
+
+                <button
+                  type="button"
+                  class="secondary-button cancel-edit hidden"
+                  id="cancelEditButton"
+                >
+                  Cancel Edit
+                </button>
+
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 5. LEADS -->
+      <section id="leads" class="content-section">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CUSTOMER ENQUIRIES</p>
+            <h2>Recent Leads</h2>
+            <p class="muted">Enquiries captured by the voice agent during calls.</p>
+          </div>
+
+          <button
+            class="secondary-button"
+            id="refreshButton"
+          >
+            Refresh Leads
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Phone</th>
+                <th>Service</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+
+            <tbody id="leadsTable">
+              <tr>
+                <td colspan="5">Loading leads...</td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+      <!-- 6. CALL LOGS -->
+      <section id="calls" class="content-section">
+
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">VOICE ACTIVITY</p>
+            <h2>Recent Calls</h2>
+            <p class="muted">Recent conversations handled by the voice agent.</p>
+          </div>
+
+          <button
+            class="secondary-button"
+            id="refreshCallsButton"
+          >
+            Refresh Calls
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Caller</th>
+                <th>Status</th>
+                <th>Duration</th>
+                <th>Summary</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+
+            <tbody id="callsTable">
+              <tr>
+                <td colspan="5">Loading calls...</td>
+              </tr>
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="/dashboard-assets/dashboard.js"></script>
+
+</body>
+</html>

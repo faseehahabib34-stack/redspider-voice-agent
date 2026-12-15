@@ -12,4 +12,5 @@ export const env = {
   databaseName: process.env.DB_NAME,
   apiSecret: process.env.API_SECRET,
   vapiWebhookSecret: process.env.VAPI_WEBHOOK_SECRET,
+  sessionSecret: process.env.SESSION_SECRET,
 };

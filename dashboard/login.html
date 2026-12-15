@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RedSpider Manager Login</title>
+  <link rel="stylesheet" href="/dashboard-assets/style.css">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="brand-mark">R</div>
+    <p class="eyebrow">REDSPIDER WEB &amp; ART DESIGN</p>
+    <h1>Manager Login</h1>
+    <p class="muted">Sign in to manage your AI voice agent and business dashboard.</p>
+
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" placeholder="manager@example.com" autocomplete="username" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+
+      <p id="loginError" class="error-message"></p>
+      <button type="submit" id="loginButton">Sign in</button>
+    </form>
+
+    <p class="login-footer">Secure Manager Portal &middot; RedSpider AI Voice Agent</p>
+  </main>
+  <script src="/dashboard-assets/login.js"></script>
+</body>
+</html>

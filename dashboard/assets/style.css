@@ -1,0 +1,1303 @@
+/* ==========================================================
+   REDSPIDER VOICE AGENT — MANAGER DASHBOARD
+   Pure HTML/CSS redesign. No JS changes required.
+   Sections:
+   1. Design tokens
+   2. Base
+   3. Login page
+   4. Layout: sidebar + main
+   5. Topbar & headings
+   6. Overview stat cards
+   7. Tables
+   8. Forms & buttons
+   9. Company profile
+   10. Utilities & responsive
+========================================================== */
+
+
+/* ==========================================================
+   1. DESIGN TOKENS
+========================================================== */
+
+:root {
+  /* Brand (RedSpider red) */
+  --brand: #c83932;
+  --brand-dark: #a82d27;
+  --brand-soft: #fdeceb;
+  --brand-ring: rgba(200, 57, 50, 0.18);
+
+  /* Sidebar / dark surfaces */
+  --ink-900: #0f1623;
+  --ink-800: #161f30;
+  --ink-700: #1f2a40;
+  --ink-600: #2b3956;
+
+  /* Neutrals */
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --surface-alt: #f8f9fb;
+  --border: #e6e9f0;
+  --border-strong: #d5dae4;
+
+  --text: #1b2234;
+  --text-soft: #4a5468;
+  --text-muted: #7b8497;
+
+  /* Status */
+  --success: #1f8a5b;
+  --success-soft: #e8f6ef;
+
+  /* Shape & depth */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.05);
+
+  --sidebar-w: 260px;
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+
+/* ==========================================================
+   2. BASE
+========================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p {
+  margin-top: 0;
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--brand);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #dc4a42, var(--brand-dark));
+  color: #fff;
+  font-size: 26px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(200, 57, 50, 0.35);
+}
+
+.brand-mark.small {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  font-size: 20px;
+  box-shadow: 0 4px 12px rgba(200, 57, 50, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================
+   3. LOGIN PAGE
+========================================================== */
+
+.login-body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(200, 57, 50, 0.35), transparent 60%),
+    radial-gradient(700px 500px at -10% 110%, rgba(52, 78, 112, 0.55), transparent 60%),
+    linear-gradient(160deg, var(--ink-900), #1a2742);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 42px 40px 32px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 30px 80px rgba(5, 10, 24, 0.55);
+}
+
+.login-card .brand-mark {
+  margin-bottom: 22px;
+}
+
+.login-card .eyebrow {
+  margin-bottom: 10px;
+}
+
+.login-card h1 {
+  margin-bottom: 8px;
+  font-size: 28px;
+  font-weight: 750;
+}
+
+.login-card > .muted {
+  margin-bottom: 0;
+}
+
+.login-card form {
+  display: grid;
+  gap: 8px;
+  margin-top: 28px;
+}
+
+.login-card label {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.login-card input::placeholder {
+  color: #a3abbb;
+}
+
+.login-card input:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-ring);
+}
+
+.login-card button {
+  margin-top: 10px;
+  padding: 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow: 0 6px 14px rgba(200, 57, 50, 0.3);
+  transition: background 0.15s, transform 0.05s, box-shadow 0.15s;
+}
+
+.login-card button:hover {
+  background: var(--brand-dark);
+}
+
+.login-card button:active {
+  transform: translateY(1px);
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error-message {
+  min-height: 18px;
+  margin: 2px 0 0;
+  color: var(--brand);
+  font-size: 13px;
+}
+
+.login-footer {
+  margin: 26px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  color: #98a0af;
+  font-size: 12px;
+  text-align: center;
+}
+
+
+/* ==========================================================
+   4. LAYOUT: SIDEBAR + MAIN
+========================================================== */
+
+.dashboard-layout {
+  min-height: 100vh;
+  display: flex;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--sidebar-w);
+  padding: 24px 16px 20px;
+  background: linear-gradient(180deg, var(--ink-800), var(--ink-900));
+  color: #fff;
+  border-right: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 26px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.sidebar-brand strong,
+.sidebar-brand small {
+  display: block;
+}
+
+.sidebar-brand strong {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-brand small {
+  margin-top: 2px;
+  color: #8f9bb3;
+  font-size: 12px;
+}
+
+.sidebar nav {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: #b9c3d6;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-link svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  opacity: 0.85;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.nav-link.active {
+  background: linear-gradient(90deg, rgba(200, 57, 50, 0.22), rgba(200, 57, 50, 0.06));
+  color: #fff;
+}
+
+.nav-link.active::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--brand);
+}
+
+.nav-link.active svg {
+  opacity: 1;
+  color: #ff8b84;
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #d6deeb;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.logout-button svg {
+  width: 17px;
+  height: 17px;
+}
+
+.logout-button:hover {
+  background: rgba(200, 57, 50, 0.18);
+  border-color: rgba(200, 57, 50, 0.5);
+  color: #fff;
+}
+
+.main-content {
+  width: calc(100% - var(--sidebar-w));
+  margin-left: var(--sidebar-w);
+  padding: 32px 40px 60px;
+  max-width: 1500px;
+}
+
+
+/* ==========================================================
+   5. TOPBAR & HEADINGS
+========================================================== */
+
+.topbar,
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.topbar {
+  margin-bottom: 8px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar .eyebrow,
+.section-heading .eyebrow {
+  margin: 0 0 6px;
+}
+
+.topbar h1 {
+  margin-bottom: 0;
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.manager-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.manager-info .avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.manager-info .avatar svg {
+  width: 15px;
+  height: 15px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #27ae75;
+  box-shadow: 0 0 0 4px rgba(39, 174, 117, 0.18);
+}
+
+#pageMessage {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+}
+
+.content-section {
+  display: none;
+  margin-top: 22px;
+}
+
+.content-section.active-section {
+  display: block;
+  animation: fadeIn 0.25s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.section-heading {
+  margin-bottom: 6px;
+}
+
+.section-heading h2,
+.content-section h2 {
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.section-heading .muted,
+.services-list-heading .muted {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.services-list-heading {
+  margin-top: 34px;
+  margin-bottom: 14px;
+}
+
+
+/* ==========================================================
+   6. OVERVIEW STAT CARDS
+   (cards are generated by JS: .stat-card > .stat-label + h3)
+========================================================== */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.stat-card {
+  position: relative;
+  min-height: 128px;
+  padding: 22px 22px 20px 26px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--brand);
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  top: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  opacity: 0.7;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: var(--border-strong);
+}
+
+.stat-label {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stat-card h3 {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 36px;
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================
+   7. TABLES
+========================================================== */
+
+.table-wrapper {
+  margin-top: 18px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.services-list-heading + .table-wrapper {
+  margin-top: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th, td {
+  padding: 14px 18px;
+  border-bottom: 1px solid #eef0f5;
+  font-size: 13.5px;
+  vertical-align: middle;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  color: var(--text-soft);
+}
+
+tbody tr {
+  transition: background 0.12s;
+}
+
+tbody tr:hover {
+  background: #fafbfd;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* First column = main identifier, make it stand out */
+tbody td:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Loading / empty / error rows (single cell spanning all columns) */
+td[colspan] {
+  padding: 44px 18px;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+/* Leads: Phone, Created — Calls: Duration, Date */
+#leadsTable td:nth-child(2),
+#leadsTable td:nth-child(5),
+#callsTable td:nth-child(1),
+#callsTable td:nth-child(3),
+#callsTable td:nth-child(5) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Status columns: Leads col 4, Calls col 2 */
+#leadsTable td:nth-child(4),
+#callsTable td:nth-child(2) {
+  color: var(--text);
+  font-weight: 600;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+#leadsTable td:nth-child(4)::before,
+#callsTable td:nth-child(2)::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  vertical-align: 1px;
+}
+
+/* Call summary: readable width */
+#callsTable td:nth-child(4) {
+  min-width: 280px;
+  max-width: 460px;
+  line-height: 1.55;
+}
+
+/* Services / Knowledge: ID column narrow and quiet */
+#servicesTable td:first-child,
+#knowledgeTable td:first-child {
+  width: 70px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#servicesTable td:nth-child(2),
+#knowledgeTable td:nth-child(2) {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* Action cells (td.service-actions / td.knowledge-actions).
+   Keep them as real table cells so the row layout never breaks. */
+td.service-actions,
+td.knowledge-actions {
+  display: table-cell;
+  white-space: nowrap;
+  width: 1%;
+}
+
+td.service-actions button + button,
+td.knowledge-actions button + button {
+  margin-left: 8px;
+}
+
+
+/* ==========================================================
+   8. FORMS & BUTTONS
+========================================================== */
+
+.service-form-card {
+  margin-top: 18px;
+  padding: 26px 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.service-form-card h3 {
+  margin-bottom: 20px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+#serviceForm,
+#knowledgeForm {
+  display: grid;
+  gap: 18px;
+}
+
+#companyForm {
+  display: grid;
+  gap: 22px;
+}
+
+.form-field {
+  display: grid;
+  gap: 7px;
+}
+
+.form-field label {
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: #a3abbb;
+}
+
+.form-field textarea {
+  min-height: 100px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.form-field input:hover,
+.form-field textarea:hover {
+  border-color: #c3cad8;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px var(--brand-ring);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Buttons */
+.primary-button,
+.secondary-button,
+.edit-button,
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background 0.15s, border-color 0.15s, color 0.15s,
+              box-shadow 0.15s, transform 0.05s;
+}
+
+.primary-button:active,
+.secondary-button:active,
+.edit-button:active,
+.delete-button:active {
+  transform: translateY(1px);
+}
+
+.primary-button {
+  background: var(--brand);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(200, 57, 50, 0.25);
+}
+
+.primary-button:hover {
+  background: var(--brand-dark);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+}
+
+.secondary-button:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: #fffafa;
+}
+
+.edit-button,
+.delete-button {
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+
+.edit-button {
+  background: #eef2f8;
+  color: #27334a;
+}
+
+.edit-button:hover {
+  background: #e1e8f2;
+}
+
+.delete-button {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.delete-button:hover {
+  background: #fbd9d6;
+}
+
+/* Feedback messages */
+.service-message {
+  min-height: 18px;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.service-message.success {
+  color: var(--success);
+}
+
+.service-message.error {
+  color: var(--brand);
+}
+
+
+/* ==========================================================
+   9. COMPANY PROFILE
+========================================================== */
+
+.company-record-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.company-record-header h3 {
+  margin-bottom: 2px;
+}
+
+.company-record-header .muted {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.company-record-grid,
+.company-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.company-form-grid {
+  gap: 18px;
+}
+
+.company-full-width,
+.company-record-full-width {
+  grid-column: 1 / -1;
+}
+
+.company-record-item {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+.company-record-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.company-record-value {
+  margin: 0;
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#companyForm textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+
+/* ==========================================================
+   10. UTILITIES & RESPONSIVE
+========================================================== */
+
+/* must win over display rules on buttons/cards */
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1100px) {
+  .main-content {
+    padding: 28px 24px 50px;
+  }
+}
+
+@media (max-width: 860px) {
+  .dashboard-layout {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    width: 100%;
+    padding: 16px;
+    border-right: 0;
+  }
+
+  .sidebar-brand {
+    padding-bottom: 16px;
+  }
+
+  /* Horizontal scrolling tab bar on tablets / phones */
+  .sidebar nav {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sidebar nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link {
+    flex: none;
+    padding: 9px 14px;
+    white-space: nowrap;
+  }
+
+  .nav-link.active::before {
+    display: none;
+  }
+
+  .logout-button {
+    margin-top: 14px;
+  }
+
+  .main-content {
+    width: 100%;
+    margin: 0;
+    padding: 22px 16px 44px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 650px) {
+  .company-form-grid,
+  .company-record-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .company-full-width,
+  .company-record-full-width {
+    grid-column: auto;
+  }
+
+  .service-form-card {
+    padding: 20px 18px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .login-card {
+    padding: 32px 24px 26px;
+  }
+
+  .stat-card h3 {
+    font-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================
+   11. LIST-FIRST SECTIONS + ADD/EDIT POPUP
+   (Knowledge Base & Services)
+   Records show first; the form opens in a popup.
+   Open/close is done with a hidden checkbox — no JS needed.
+   Edit mode opens the popup automatically because the JS
+   un-hides the "Cancel Edit" button (.cancel-edit) while editing.
+========================================================== */
+
+/* Heading actions: Refresh + Add button side by side */
+.heading-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.add-trigger {
+  cursor: pointer;
+  user-select: none;
+}
+
+.add-trigger svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Hidden checkbox that stores "popup open" state (still keyboard-focusable) */
+.modal-toggle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-toggle:focus-visible ~ .section-heading .add-trigger {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Records table scrolls inside its own panel with a sticky header,
+   so the page itself never becomes a long scroll of records. */
+.table-wrapper {
+  max-height: calc(100vh - 290px);
+  min-height: 180px;
+  overflow: auto;
+}
+
+th {
+  z-index: 1;
+}
+
+/* ---------- Popup ---------- */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.modal-toggle:checked ~ .modal-overlay,
+.content-section:has(.cancel-edit:not(.hidden)) .modal-overlay {
+  display: flex;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 22, 35, 0.55);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+  animation: backdropIn 0.2s ease;
+}
+
+.modal-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(5, 10, 24, 0.45);
+  animation: modalIn 0.22s ease;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.modal-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface-alt);
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.modal-close svg {
+  width: 17px;
+  height: 17px;
+}
+
+.modal-close:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* While EDITING: close only through Save / Cancel Edit (keeps JS state clean) */
+.content-section:has(.cancel-edit:not(.hidden)) .modal-close {
+  display: none;
+}
+
+.content-section:has(.cancel-edit:not(.hidden)) .modal-backdrop {
+  pointer-events: none;
+}
+
+/* Lock page scroll behind an open popup */
+body:has(.content-section.active-section .modal-toggle:checked),
+body:has(.content-section.active-section .cancel-edit:not(.hidden)) {
+  overflow: hidden;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ---------- Status message (Saved / Deleted / Error) ----------
+   Sits above the table. Hidden when empty.
+   While the popup is open it floats above it as a toast.        */
+
+.content-section > .service-message {
+  min-height: 0;
+  margin: 14px 0 0;
+}
+
+.content-section > .service-message:empty {
+  display: none;
+}
+
+.content-section > .service-message:not(:empty) {
+  padding: 11px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.content-section > .service-message.success:not(:empty) {
+  border-color: #bfe5d3;
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.content-section > .service-message.error:not(:empty) {
+  border-color: #f3c4c1;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.modal-toggle:checked ~ .service-message:not(:empty),
+.content-section:has(.cancel-edit:not(.hidden)) > .service-message:not(:empty) {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 300;
+  max-width: min(520px, 92vw);
+  margin: 0;
+  transform: translateX(-50%);
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.22);
+}
+
+@media (max-width: 650px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-card {
+    max-height: calc(100vh - 24px);
+  }
+
+  .heading-actions {
+    width: 100%;
+  }
+
+  .table-wrapper {
+    max-height: none;
+  }
+}
