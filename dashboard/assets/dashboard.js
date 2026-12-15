@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ==========================================
@@ -191,7 +192,7 @@ function renderLeads(result) {
   leadsTable.replaceChildren();
 
   if (!leads.length) {
-    showTableMessage(leadsTable, "No leads found.", 5);
+    showTableMessage(leadsTable, "No leads found.", 4);
     return;
   }
 
@@ -201,7 +202,6 @@ function renderLeads(result) {
     addCell(row, lead.full_name ?? lead.name ?? lead.customer_name);
     addCell(row, lead.phone ?? lead.customer_phone);
     addCell(row, lead.service_name ?? lead.service ?? lead.service_interest);
-    addCell(row, lead.status ?? lead.lead_status);
     addCell(row, lead.created_at);
 
     leadsTable.appendChild(row);
@@ -209,13 +209,13 @@ function renderLeads(result) {
 }
 
 async function loadLeads() {
-  showTableMessage(leadsTable, "Loading leads...", 5);
+  showTableMessage(leadsTable, "Loading leads...", 4);
 
   try {
     const result = await apiRequest("/api/dashboard/recent-leads");
     renderLeads(result);
   } catch (error) {
-    showTableMessage(leadsTable, error.message, 5);
+    showTableMessage(leadsTable, error.message, 4);
     console.error(error);
   }
 }
@@ -243,14 +243,20 @@ function renderCalls(result) {
     const row = document.createElement("tr");
 
     addCell(row, call.caller_phone ?? call.phone);
-    addCell(row, call.status);
-    addCell(row, call.duration);
+    addCell(row, call.call_status ?? call.status);
+
+    const duration = call.duration_seconds ?? call.duration;
+    addCell(row, duration != null ? `${duration} seconds` : "—");
+
     addCell(row, call.summary);
     addCell(row, call.created_at ?? call.started_at);
 
     callsTable.appendChild(row);
   });
 }
+
+// This function loads the calls from the backend.
+// It is also used by the Call Logs tab and Refresh Calls button.
 
 async function loadCalls() {
   showTableMessage(callsTable, "Loading calls...", 5);
@@ -260,7 +266,7 @@ async function loadCalls() {
     renderCalls(result);
   } catch (error) {
     showTableMessage(callsTable, error.message, 5);
-    console.error(error);
+    console.error("Call Logs Error:", error);
   }
 }
 
@@ -480,6 +486,9 @@ async function loadKnowledge() {
   }
 }
 
+// Do not name the loop variable "document".
+// It would overwrite the browser's global document object.
+
 function renderKnowledge(documents) {
   knowledgeTable.replaceChildren();
 
@@ -632,7 +641,6 @@ async function deleteKnowledge(documentId, documentTitle) {
 }
 
 
-
 // ==========================================
 // 6. COMPANY INFORMATION MANAGEMENT
 // ==========================================
@@ -640,13 +648,6 @@ async function deleteKnowledge(documentId, documentTitle) {
 const companyForm = document.getElementById("companyForm");
 const companyMessage = document.getElementById("companyMessage");
 const saveCompanyButton = document.getElementById("saveCompanyButton");
-
-const companyRecord = document.getElementById("companyRecord");
-const companyRecordCard = document.getElementById("companyRecordCard");
-const companyEditCard = document.getElementById("companyEditCard");
-
-const editCompanyButton = document.getElementById("editCompanyButton");
-const cancelCompanyEditButton = document.getElementById("cancelCompanyEditButton");
 const refreshCompanyButton = document.getElementById("refreshCompanyButton");
 
 const companyFields = {
@@ -661,8 +662,6 @@ const companyFields = {
   description: document.getElementById("companyDescription")
 };
 
-let savedCompanyData = null;
-
 function showCompanyMessage(message, type = "success") {
   companyMessage.textContent = message;
   companyMessage.className = `service-message ${type}`;
@@ -673,94 +672,11 @@ function populateCompanyForm(company) {
   companyFields.email.value = company.email || "";
   companyFields.phone.value = company.phone || "";
   companyFields.languages.value = company.languages || "";
-
   companyFields.experience.value = company.experience ?? "";
-  companyFields.projectsCompleted.value =
-    company.projects_completed ?? "";
-
+  companyFields.projectsCompleted.value = company.projects_completed ?? "";
   companyFields.reviews.value = company.reviews ?? "";
   companyFields.address.value = company.address || "";
   companyFields.description.value = company.description || "";
-}
-
-function addCompanyRecordItem(label, value, fullWidth = false) {
-  const item = document.createElement("div");
-  item.className = "company-record-item";
-
-  if (fullWidth) {
-    item.classList.add("company-record-full-width");
-  }
-
-  const heading = document.createElement("span");
-  heading.className = "company-record-label";
-  heading.textContent = label;
-
-  const content = document.createElement("p");
-  content.className = "company-record-value";
-  content.textContent =
-    value === null || value === undefined || value === ""
-      ? "Not provided"
-      : String(value);
-
-  item.append(heading, content);
-  companyRecord.appendChild(item);
-}
-
-function renderCompanyRecord(company) {
-  companyRecord.replaceChildren();
-
-  addCompanyRecordItem("Website", company.website);
-  addCompanyRecordItem("Email", company.email);
-  addCompanyRecordItem("Phone", company.phone);
-  addCompanyRecordItem("Languages", company.languages);
-
-  addCompanyRecordItem(
-    "Years of Experience",
-    company.experience !== null && company.experience !== undefined
-      ? `${company.experience}+ years`
-      : null
-  );
-
-  addCompanyRecordItem(
-    "Projects Completed",
-    company.projects_completed
-  );
-
-  addCompanyRecordItem("Reviews", company.reviews);
-
-  addCompanyRecordItem(
-    "Office Address",
-    company.address,
-    true
-  );
-
-  addCompanyRecordItem(
-    "Company Description",
-    company.description,
-    true
-  );
-}
-
-function openCompanyEditMode() {
-  if (!savedCompanyData) return;
-
-  populateCompanyForm(savedCompanyData);
-
-  companyRecordCard.classList.add("hidden");
-  companyEditCard.classList.remove("hidden");
-
-  showCompanyMessage("");
-}
-
-function closeCompanyEditMode() {
-  companyEditCard.classList.add("hidden");
-  companyRecordCard.classList.remove("hidden");
-
-  if (savedCompanyData) {
-    renderCompanyRecord(savedCompanyData);
-  }
-
-  showCompanyMessage("Editing cancelled.");
 }
 
 async function loadCompany() {
@@ -771,32 +687,16 @@ async function loadCompany() {
     const company = result.data;
 
     if (!company) {
-      throw new Error("Company information was not returned.");
+      throw new Error("Company information was not returned by the server.");
     }
 
-    savedCompanyData = company;
-
-    renderCompanyRecord(company);
     populateCompanyForm(company);
-
-    companyEditCard.classList.add("hidden");
-    companyRecordCard.classList.remove("hidden");
-
     showCompanyMessage("Company information loaded.");
   } catch (error) {
     showCompanyMessage(error.message, "error");
-    console.error("Company loading error:", error);
+    console.error("Company information loading error:", error);
   }
 }
-
-editCompanyButton.addEventListener("click", openCompanyEditMode);
-
-cancelCompanyEditButton.addEventListener(
-  "click",
-  closeCompanyEditMode
-);
-
-refreshCompanyButton.addEventListener("click", loadCompany);
 
 companyForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -806,32 +706,21 @@ companyForm.addEventListener("submit", async (event) => {
     email: companyFields.email.value.trim(),
     phone: companyFields.phone.value.trim(),
     languages: companyFields.languages.value.trim(),
-
     experience: companyFields.experience.value === ""
       ? null
       : Number(companyFields.experience.value),
-
     projectsCompleted: companyFields.projectsCompleted.value === ""
       ? null
       : Number(companyFields.projectsCompleted.value),
-
     reviews: companyFields.reviews.value === ""
       ? null
       : Number(companyFields.reviews.value),
-
     address: companyFields.address.value.trim(),
     description: companyFields.description.value.trim()
   };
 
-  for (const key of [
-    "experience",
-    "projectsCompleted",
-    "reviews"
-  ]) {
-    if (
-      body[key] !== null &&
-      (!Number.isInteger(body[key]) || body[key] < 0)
-    ) {
+  for (const key of ["experience", "projectsCompleted", "reviews"]) {
+    if (body[key] !== null && (!Number.isInteger(body[key]) || body[key] < 0)) {
       showCompanyMessage(
         "Experience, projects and reviews must be non-negative whole numbers.",
         "error"
@@ -853,18 +742,20 @@ companyForm.addEventListener("submit", async (event) => {
     });
 
     showCompanyMessage(
-      result.message || "Company information updated successfully."
+      result.message || "Company information saved successfully."
     );
 
     await loadCompany();
-
   } catch (error) {
     showCompanyMessage(error.message, "error");
   } finally {
     saveCompanyButton.disabled = false;
-    saveCompanyButton.textContent = "Save Changes";
+    saveCompanyButton.textContent = "Save Company Information";
   }
 });
+
+refreshCompanyButton.addEventListener("click", loadCompany);
+
 
 // ==========================================
 // 7. TAB NAVIGATION

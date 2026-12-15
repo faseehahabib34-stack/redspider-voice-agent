@@ -90,23 +90,39 @@ export async function getKnowledge(req: Request, res: Response) {
     });
   }
 }
+
 export async function getCompanyInfo(_req: Request, res: Response) {
   try {
-    const [rows] = await pool.query<KnowledgeDocument[]>(
-      `SELECT id, title, content
-       FROM knowledge_documents
-       WHERE business_id = (
-         SELECT id FROM businesses
-         WHERE business_code = ?
-         LIMIT 1
-       )
-       ORDER BY title ASC`,
+    const [rows] = await pool.query<RowDataPacket[]>(
+      `SELECT
+        id,
+        name,
+        business_code,
+        website,
+        description,
+        email,
+        phone,
+        address,
+        experience,
+        projects_completed,
+        reviews,
+        languages
+       FROM businesses
+       WHERE business_code = ?
+       LIMIT 1`,
       ["redspider"]
     );
 
+    if (rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Company information not found",
+      });
+    }
+
     return res.status(200).json({
       success: true,
-      data: rows,
+      data: rows[0],
     });
   } catch (error) {
     console.error("Company information retrieval error:", error);

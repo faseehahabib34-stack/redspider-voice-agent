@@ -3,7 +3,6 @@ import type { Request, Response } from "express";
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../../config/database.js";
 
-// Database row interfaces
 interface CountRow extends RowDataPacket {
   total: number;
 }
@@ -11,8 +10,8 @@ interface CountRow extends RowDataPacket {
 interface RecentCall extends RowDataPacket {
   id: number;
   caller_phone: string | null;
-  call_status: string | null;
-  duration_seconds: number;
+  status: string | null;
+  duration: number;
   summary: string | null;
   started_at: Date | null;
   created_at: Date;
@@ -28,7 +27,6 @@ interface RecentLead extends RowDataPacket {
   created_at: Date;
 }
 
-// Helper: Find RedSpider business ID
 async function getRedSpiderBusinessId(): Promise<number | null> {
   const [rows] = await pool.query<CountRow[]>(
     `SELECT id AS total
@@ -41,7 +39,6 @@ async function getRedSpiderBusinessId(): Promise<number | null> {
   return rows.length ? rows[0].total : null;
 }
 
-// 1. Dashboard overview
 export async function getDashboardOverview(
   _req: Request,
   res: Response
@@ -95,7 +92,6 @@ export async function getDashboardOverview(
   }
 }
 
-// 2. Recent calls
 export async function getRecentCalls(
   _req: Request,
   res: Response
@@ -111,8 +107,14 @@ export async function getRecentCalls(
     }
 
     const [rows] = await pool.query<RecentCall[]>(
-      `SELECT id, caller_phone, call_status,
-              duration_seconds, summary, started_at, created_at
+      `SELECT
+         id,
+         caller_phone,
+         call_status AS status,
+         duration_seconds AS duration,
+         summary,
+         started_at,
+         created_at
        FROM call_logs
        WHERE business_id = ?
        ORDER BY created_at DESC
@@ -135,7 +137,6 @@ export async function getRecentCalls(
   }
 }
 
-// 3. Recent leads
 export async function getRecentLeads(
   _req: Request,
   res: Response
@@ -151,8 +152,14 @@ export async function getRecentLeads(
     }
 
     const [rows] = await pool.query<RecentLead[]>(
-      `SELECT l.id, l.name, l.company_name, l.phone,
-              l.email, s.service_name, l.created_at
+      `SELECT
+         l.id,
+         l.name,
+         l.company_name,
+         l.phone,
+         l.email,
+         s.service_name,
+         l.created_at
        FROM leads l
        LEFT JOIN services s ON l.service_id = s.id
        WHERE l.business_id = ?

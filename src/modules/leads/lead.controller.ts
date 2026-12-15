@@ -157,7 +157,8 @@ export async function createLead(req: Request, res: Response) {
 
 export async function updateLead(req: Request, res: Response) {
   try {
-   const leadId = Number(req.params.id);
+   const rawLeadId = req.params.id ?? req.body?.leadId;
+const leadId = Number(rawLeadId);
 
     if (!Number.isInteger(leadId) || leadId <= 0) {
       return res.status(400).json({
