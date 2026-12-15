@@ -25,6 +25,7 @@ export async function createLead(req: Request, res: Response) {
       callId,
     } = req.body ?? {};
 
+    // Validate phone
     if (typeof phone !== "string" || !phone.trim()) {
       return res.status(400).json({
         success: false,
@@ -32,31 +33,62 @@ export async function createLead(req: Request, res: Response) {
       });
     }
 
-    if (!isValidPhone(phone.trim())) {
+    const normalizedPhone = phone.trim();
+
+    if (!isValidPhone(normalizedPhone)) {
       return res.status(400).json({
         success: false,
         message: "Invalid phone number",
       });
     }
 
-    const parsedServiceId = Number(serviceId);
-
-    if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
+    if (normalizedPhone.length > 30) {
       return res.status(400).json({
         success: false,
-        message: "A valid service ID is required",
+        message: "Phone number must not exceed 30 characters",
       });
     }
 
-    if (email !== undefined && email !== null && email !== "") {
-      if (typeof email !== "string" || !isValidEmail(email.trim())) {
+    // Validate optional service ID
+    let parsedServiceId: number | null = null;
+
+    if (
+      serviceId !== undefined &&
+      serviceId !== null &&
+      serviceId !== ""
+    ) {
+      parsedServiceId = Number(serviceId);
+
+      if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
         return res.status(400).json({
           success: false,
-          message: "Invalid email address",
+          message: "Invalid service ID",
         });
       }
     }
 
+    // Validate call ID
+    let normalizedCallId: string | null = null;
+
+    if (callId !== undefined && callId !== null) {
+      if (typeof callId !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid call ID",
+        });
+      }
+
+      normalizedCallId = callId.trim() || null;
+
+      if (normalizedCallId && normalizedCallId.length > 150) {
+        return res.status(400).json({
+          success: false,
+          message: "Call ID must not exceed 150 characters",
+        });
+      }
+    }
+
+    // Validate name
     if (name !== undefined && name !== null && typeof name !== "string") {
       return res.status(400).json({
         success: false,
@@ -64,6 +96,17 @@ export async function createLead(req: Request, res: Response) {
       });
     }
 
+    const normalizedName =
+      typeof name === "string" ? name.trim() || null : null;
+
+    if (normalizedName && normalizedName.length > 150) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must not exceed 150 characters",
+      });
+    }
+
+    // Validate company name
     if (
       companyName !== undefined &&
       companyName !== null &&
@@ -75,6 +118,42 @@ export async function createLead(req: Request, res: Response) {
       });
     }
 
+    const normalizedCompanyName =
+      typeof companyName === "string"
+        ? companyName.trim() || null
+        : null;
+
+    if (
+      normalizedCompanyName &&
+      normalizedCompanyName.length > 200
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Company name must not exceed 200 characters",
+      });
+    }
+
+    // Validate email
+    if (email !== undefined && email !== null && email !== "") {
+      if (typeof email !== "string" || !isValidEmail(email.trim())) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid email address",
+        });
+      }
+    }
+
+    const normalizedEmail =
+      typeof email === "string" ? email.trim() || null : null;
+
+    if (normalizedEmail && normalizedEmail.length > 150) {
+      return res.status(400).json({
+        success: false,
+        message: "Email must not exceed 150 characters",
+      });
+    }
+
+    // Validate requirements
     if (
       requirements !== undefined &&
       (
@@ -89,6 +168,9 @@ export async function createLead(req: Request, res: Response) {
       });
     }
 
+    const normalizedRequirements = JSON.stringify(requirements ?? {});
+
+    // Find RedSpider business
     const [businesses] = await pool.query<IdRow[]>(
       `SELECT id
        FROM businesses
@@ -106,43 +188,72 @@ export async function createLead(req: Request, res: Response) {
 
     const businessId = businesses[0].id;
 
-    const [services] = await pool.query<IdRow[]>(
-      `SELECT id
-       FROM services
-       WHERE id = ? AND business_id = ?
-       LIMIT 1`,
-      [parsedServiceId, businessId]
-    );
+    // Validate service only when a service ID is provided
+    if (parsedServiceId !== null) {
+      const [services] = await pool.query<IdRow[]>(
+        `SELECT id
+         FROM services
+         WHERE id = ? AND business_id = ?
+         LIMIT 1`,
+        [parsedServiceId, businessId]
+      );
 
-    if (!services.length) {
-      return res.status(400).json({
-        success: false,
-        message: "Selected service does not belong to RedSpider",
-      });
+      if (!services.length) {
+        return res.status(400).json({
+          success: false,
+          message: "Selected service does not belong to RedSpider",
+        });
+      }
     }
 
+    // Insert a new lead or update an existing lead for the same call.
+    // The unique index on (business_id, call_id) handles duplicate calls.
     const [result] = await pool.execute<ResultSetHeader>(
       `INSERT INTO leads
-       (business_id, call_id, name, company_name, phone, email,
-        service_id, requirements)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (
+         business_id,
+         call_id,
+         name,
+         company_name,
+         phone,
+         email,
+         service_id,
+         requirements
+       )
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         id = LAST_INSERT_ID(id),
+         name = COALESCE(VALUES(name), name),
+         company_name = COALESCE(VALUES(company_name), company_name),
+         phone = COALESCE(VALUES(phone), phone),
+         email = COALESCE(VALUES(email), email),
+         service_id = COALESCE(VALUES(service_id), service_id),
+         requirements = CASE
+           WHEN VALUES(requirements) = '{}' THEN requirements
+           ELSE VALUES(requirements)
+         END`,
       [
         businessId,
-        typeof callId === "string" ? callId : null,
-        typeof name === "string" ? name.trim() || null : null,
-        typeof companyName === "string" ? companyName.trim() || null : null,
-        phone.trim(),
-        typeof email === "string" ? email.trim() || null : null,
+        normalizedCallId,
+        normalizedName,
+        normalizedCompanyName,
+        normalizedPhone,
+        normalizedEmail,
         parsedServiceId,
-        JSON.stringify(requirements ?? {}),
+        normalizedRequirements,
       ]
     );
 
-    return res.status(201).json({
+    const wasUpdated = result.affectedRows !== 1;
+
+    return res.status(wasUpdated ? 200 : 201).json({
       success: true,
-      message: "Customer enquiry saved successfully",
+      message: wasUpdated
+        ? "Existing customer enquiry updated successfully"
+        : "Customer enquiry saved successfully",
       data: {
         leadId: result.insertId,
+        updated: wasUpdated,
       },
     });
   } catch (error) {
@@ -157,8 +268,8 @@ export async function createLead(req: Request, res: Response) {
 
 export async function updateLead(req: Request, res: Response) {
   try {
-   const rawLeadId = req.params.id ?? req.body?.leadId;
-const leadId = Number(rawLeadId);
+    const rawLeadId = req.params.id ?? req.body?.leadId;
+    const leadId = Number(rawLeadId);
 
     if (!Number.isInteger(leadId) || leadId <= 0) {
       return res.status(400).json({
@@ -236,6 +347,13 @@ const leadId = Number(rawLeadId);
         });
       }
 
+      if (phone.trim().length > 30) {
+        return res.status(400).json({
+          success: false,
+          message: "Phone number must not exceed 30 characters",
+        });
+      }
+
       updates.push("phone = ?");
       values.push(phone.trim());
     }
@@ -252,6 +370,13 @@ const leadId = Number(rawLeadId);
         });
       }
 
+      if (typeof email === "string" && email.trim().length > 150) {
+        return res.status(400).json({
+          success: false,
+          message: "Email must not exceed 150 characters",
+        });
+      }
+
       updates.push("email = ?");
       values.push(
         typeof email === "string" ? email.trim() || null : null
@@ -259,37 +384,42 @@ const leadId = Number(rawLeadId);
     }
 
     if (serviceId !== undefined) {
-      const parsedServiceId = Number(serviceId);
+      if (serviceId === null || serviceId === "") {
+        updates.push("service_id = ?");
+        values.push(null);
+      } else {
+        const parsedServiceId = Number(serviceId);
 
-      if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
-        return res.status(400).json({
-          success: false,
-          message: "A valid service ID is required",
-        });
+        if (!Number.isInteger(parsedServiceId) || parsedServiceId <= 0) {
+          return res.status(400).json({
+            success: false,
+            message: "A valid service ID is required",
+          });
+        }
+
+        const [services] = await pool.query<IdRow[]>(
+          `SELECT id
+           FROM services
+           WHERE id = ?
+             AND business_id = (
+               SELECT id FROM businesses
+               WHERE business_code = ?
+               LIMIT 1
+             )
+           LIMIT 1`,
+          [parsedServiceId, "redspider"]
+        );
+
+        if (!services.length) {
+          return res.status(400).json({
+            success: false,
+            message: "Selected service does not belong to RedSpider",
+          });
+        }
+
+        updates.push("service_id = ?");
+        values.push(parsedServiceId);
       }
-
-      const [services] = await pool.query<IdRow[]>(
-        `SELECT id
-         FROM services
-         WHERE id = ?
-           AND business_id = (
-             SELECT id FROM businesses
-             WHERE business_code = ?
-             LIMIT 1
-           )
-         LIMIT 1`,
-        [parsedServiceId, "redspider"]
-      );
-
-      if (!services.length) {
-        return res.status(400).json({
-          success: false,
-          message: "Selected service does not belong to RedSpider",
-        });
-      }
-
-      updates.push("service_id = ?");
-      values.push(parsedServiceId);
     }
 
     if (requirements !== undefined) {
